@@ -47,9 +47,12 @@ const text = { none: t(lang, 'noResults'), unavailable: t(lang, 'searchUnavailab
       if (!q.trim()) return;
       const pf = await load();
       if (!pf) { status.textContent = text.unavailable; return; }
-      const search = await pf.search(q, { filters: { lang } });
-      if (!search.results.length) { status.textContent = text.none; return; }
-      const items = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+      let items = [];
+      try {
+        const search = await pf.search(q, { filters: { lang } });
+        items = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+      } catch (e) {}
+      if (!items.length) { status.textContent = text.none; return; }
       for (const d of items) {
         const li = document.createElement('li');
         const a = document.createElement('a');
