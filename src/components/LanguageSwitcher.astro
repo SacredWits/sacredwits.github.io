@@ -20,13 +20,13 @@ const target = (l: Locale) => (alternates ? alternates[l] : switchLangPath(path,
       locales.map((l) => {
         const href = target(l);
         return (
-          <li lang={localeMeta[l].htmlLang} dir={localeMeta[l].dir}>
+          <li lang={localeMeta[l].htmlLang}>
             {href ? (
               <a href={href} hreflang={localeMeta[l].htmlLang} aria-current={l === lang ? 'true' : undefined}>
-                {localeMeta[l].name}
+                {localeMeta[l].label}
               </a>
             ) : (
-              <span class="na" title={t(lang, 'notTranslated')}>{localeMeta[l].name}</span>
+              <span class="na" title={t(lang, 'notTranslated')}>{localeMeta[l].label}</span>
             )}
           </li>
         );
@@ -37,15 +37,14 @@ const target = (l: Locale) => (alternates ? alternates[l] : switchLangPath(path,
 
 <style>
   .lang { position: relative; }
-  summary { list-style: none; font-family: var(--font-ui); cursor: pointer; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.9rem; white-space: nowrap; }
+  summary { list-style: none; font-family: var(--font-ui); cursor: pointer; padding: 8px 14px; border: 1px solid rgb(255 255 255 / 0.5); border-radius: 999px; color: #fff; font-size: 1rem; white-space: nowrap; }
+  summary:hover { background: rgb(255 255 255 / 0.15); }
+  @media (max-width: 560px) { summary { padding: 7px 11px; font-size: 0.95rem; } }
   summary::-webkit-details-marker { display: none; }
-  ul { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); list-style: none; margin: 0; padding: 6px; min-width: 160px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); z-index: 30; }
+  ul { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); list-style: none; margin: 0; padding: 6px; min-width: 210px; max-width: calc(100vw - 32px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); z-index: 30; }
   a, .na { display: block; padding: 8px 12px; border-radius: 8px; color: var(--text); }
   a:hover, a[aria-current] { background: var(--accent-soft); text-decoration: none; }
   a[aria-current] { font-weight: 600; }
   .na { color: var(--muted); opacity: 0.6; cursor: not-allowed; }
   :global(:lang(ar)) li, :global(:lang(ur)) li { font-family: inherit; }
-  @media (max-width: 1000px) {
-    ul { position: static; box-shadow: none; margin-top: 6px; }
-  }
 </style>

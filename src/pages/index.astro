@@ -9,25 +9,28 @@ const targets = Object.fromEntries(locales.map((l) => [l, homeUrl(l)]));
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sacred Wits</title>
+    <title>SacredWits</title>
+    <meta name="theme-color" content="#1f4d3a" />
     <meta http-equiv="refresh" content={`2; url=${homeUrl(defaultLocale)}`} />
-    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="48x48" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon.png`} />
     <script is:inline define:vars={{ targets }}>
       const pref = (navigator.languages || [navigator.language]).map((l) => l.toLowerCase());
       const pick = pref.map((l) => (l.startsWith('ar') ? 'ar' : l.startsWith('ur') ? 'ur' : l.startsWith('hi') ? 'hi' : l.startsWith('bn') ? 'bn' : l.startsWith('en') ? 'en' : null)).find(Boolean);
       location.replace(targets[pick || 'en']);
     </script>
     <style>
-      body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #fbf8f2; color: #1f1b16; }
-      @media (prefers-color-scheme: dark) { body { background: #14120f; color: #ece6dc; } }
+      body { font-family: Georgia, serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f4eee1; color: #2e2a24; }
+      @media (prefers-color-scheme: dark) { body { background: #141513; color: #e8e2d4; } a { color: #6fbf95; } }
       ul { list-style: none; padding: 0; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-      a { color: #0f6b5c; font-size: 1.1rem; }
+      a { color: #1f4d3a; font-size: 1.1rem; }
     </style>
   </head>
   <body>
     <main>
-      <h1>Sacred Wits</h1>
-      <ul>{locales.map((l) => <li><a href={homeUrl(l)} lang={localeMeta[l].htmlLang}>{localeMeta[l].name}</a></li>)}</ul>
+      <h1>SacredWits</h1>
+      <ul>{locales.map((l) => <li><a href={homeUrl(l)} lang={localeMeta[l].htmlLang}>{localeMeta[l].label}</a></li>)}</ul>
     </main>
   </body>
 </html>

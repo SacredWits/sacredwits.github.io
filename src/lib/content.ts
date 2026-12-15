@@ -32,7 +32,7 @@ export function getAllLessons(): Promise<Lesson[]> {
       const [track, stage, subject, folder, lang] = parts;
       if (!getTrack(track)) throw new Error(`${where}: unknown track "${track}"`);
       if (!getStage(stage)) throw new Error(`${where}: unknown stage "${stage}"`);
-      if (!getSubject(track, subject)) throw new Error(`${where}: unknown subject "${subject}" for track "${track}"`);
+      if (!getSubject(track, subject, stage)) throw new Error(`${where}: unknown subject "${subject}" for track "${track}", stage "${stage}"`);
       if (!isLocale(lang)) throw new Error(`${where}: file name must be one of ${locales.join(', ')}`);
       const m = folder.match(/^(\d+)-(.+)$/);
       if (!m) throw new Error(`${where}: folder "${folder}" must start with a number, like 01-${folder}`);
@@ -67,6 +67,9 @@ export async function getLessons(
 }
 
 export const isReady = (l: Lesson) => l.data.status === 'published';
+
+/** Lessons listed under "Explore by topic": those of stages that use the track's subjects. */
+export const inTopics = (l: Lesson) => !getStage(l.stage)?.subjects;
 
 /** How many readable lessons exist, for the cards. */
 export async function countReady(lang: Locale, where: Parameters<typeof getLessons>[1] = {}) {

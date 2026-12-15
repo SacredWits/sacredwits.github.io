@@ -6,7 +6,9 @@ import type { Locale } from '../i18n/locales';
  *
  * Shape of the library
  *   Track   (Islamic | Academic)
- *    ├─ Stage   (Foundation, Primary, Middle)        <- learn by age, in order
+ *    ├─ Stage   (For Parents, Foundation, Primary, Middle) <- learn by age, in order
+ *    │          For Parents has its own subjects (guidance for mothers and fathers,
+ *    │          pregnancy to age 3); its lessons are not listed under Explore by topic.
  *    │    └─ Subject  -> numbered lessons
  *    └─ Topics  (every subject, all stages together) <- explore by topic
  *         `open` lessons (teens & adults) appear only here.
@@ -22,13 +24,15 @@ export interface Track {
 }
 
 export interface Stage {
-  slug: 'foundation' | 'primary' | 'middle' | 'open';
+  slug: 'parents' | 'foundation' | 'primary' | 'middle' | 'open';
   icon: string;
   label: Text;
   ages: Text;
   intro: Text;
   /** true: shown as an age path. false: reachable only through "Explore by topic". */
   path: boolean;
+  /** Subjects of this stage when they differ from the track's own (For Parents). */
+  subjects?: Record<Track['slug'], Subject[]>;
 }
 
 export interface Subject {
@@ -77,6 +81,44 @@ export const tracks: Track[] = [
 ];
 
 export const stages: Stage[] = [
+  {
+    slug: 'parents',
+    icon: '👪',
+    path: true,
+    subjects: {
+      islamic: [
+      { slug: 'before-birth', icon: '🤰', label: { en: 'Before Birth & the Newborn', ar: 'قبل الولادة ومع المولود', ur: 'پیدائش سے پہلے اور نومولود', 'ur-latn': 'Paidaish se pehle aur naumolood', hi: 'पैदाइश से पहले और नवजात', bn: 'জন্মের আগে ও নবজাতক' } },
+      { slug: 'first-words', icon: '🗣️', label: { en: 'First Words of Faith', ar: 'أولى كلمات الإيمان', ur: 'ایمان کے پہلے الفاظ', 'ur-latn': 'Imaan ke pehle alfaaz', hi: 'ईमान के पहले अल्फ़ाज़', bn: 'ঈমানের প্রথম কথা' } },
+      { slug: 'good-habits', icon: '🌼', label: { en: 'Good Habits & Manners', ar: 'العادات الحسنة والآداب', ur: 'اچھی عادتیں اور آداب', 'ur-latn': 'Achhi aadatein aur aadaab', hi: 'अच्छी आदतें और आदाब', bn: 'ভালো অভ্যাস ও আদব' } },
+      { slug: 'home-of-faith', icon: '🏡', label: { en: 'A Home of Faith', ar: 'بيت يعمره الإيمان', ur: 'ایمان والا گھر', 'ur-latn': 'Imaan wala ghar', hi: 'ईमान वाला घर', bn: 'ঈমানের ঘর' } },
+      { slug: 'stories', icon: '📚', label: { en: 'Stories to Tell', ar: 'قصص نحكيها', ur: 'سنانے کی کہانیاں', 'ur-latn': 'Sunaane ki kahaaniyan', hi: 'सुनाने की कहानियाँ', bn: 'শোনানোর গল্প' } },
+      { slug: 'parent-heart', icon: '💚', label: { en: "The Parent's Heart", ar: 'قلب الوالدين', ur: 'والدین کا دل', 'ur-latn': 'Waalidain ka dil', hi: 'माँ-बाप का दिल', bn: 'মা-বাবার হৃদয়' } },
+      ],
+      academic: [
+      { slug: 'talk-read', icon: '💬', label: { en: 'Talking & Reading Together', ar: 'الحديث والقراءة معًا', ur: 'مل کر بات کرنا اور پڑھنا', 'ur-latn': 'Mil kar baat karna aur parhna', hi: 'मिलकर बात करना और पढ़ना', bn: 'একসাথে কথা বলা ও পড়া' } },
+      { slug: 'play-learn', icon: '🧸', label: { en: 'Learning Through Play', ar: 'التعلّم باللعب', ur: 'کھیل کے ذریعے سیکھنا', 'ur-latn': 'Khel ke zariye seekhna', hi: 'खेल के ज़रिए सीखना', bn: 'খেলার মাধ্যমে শেখা' } },
+      { slug: 'numbers-shapes', icon: '🔺', label: { en: 'Numbers, Shapes & Patterns', ar: 'الأعداد والأشكال والأنماط', ur: 'گنتی، شکلیں اور نمونے', 'ur-latn': 'Ginti, shaklein aur namoone', hi: 'गिनती, शक्लें और पैटर्न', bn: 'সংখ্যা, আকার ও নকশা' } },
+      { slug: 'senses-nature', icon: '🌳', label: { en: 'Senses & Nature', ar: 'الحواس والطبيعة', ur: 'حواس اور قدرت', 'ur-latn': 'Hawaas aur qudrat', hi: 'इंद्रियाँ और क़ुदरत', bn: 'ইন্দ্রিয় ও প্রকৃতি' } },
+      { slug: 'screens', icon: '📵', label: { en: 'Screens & Little Ones', ar: 'الشاشات والصغار', ur: 'اسکرین اور چھوٹے بچے', 'ur-latn': 'Screen aur chhote bachche', hi: 'स्क्रीन और छोटे बच्चे', bn: 'স্ক্রিন ও ছোট শিশু' } },
+      { slug: 'healthy', icon: '🍎', label: { en: 'Growing Up Healthy', ar: 'نموّ صحي', ur: 'صحت مند پرورش', 'ur-latn': 'Sehatmand parwarish', hi: 'सेहतमंद परवरिश', bn: 'সুস্থভাবে বেড়ে ওঠা' } },
+      ],
+    },
+    label: { en: 'For Parents', ar: 'للوالدين', ur: 'والدین کے لیے', 'ur-latn': 'Waalidain ke liye', hi: 'माँ-बाप के लिए', bn: 'বাবা-মায়ের জন্য' },
+    ages: {
+      en: 'Pregnancy to age 3',
+      ar: 'من الحمل إلى 3 سنوات',
+      ur: 'حمل سے 3 سال تک',
+      'ur-latn': 'Hamal se 3 saal tak',
+      hi: 'हमल से 3 साल तक', bn: 'গর্ভাবস্থা থেকে 3 বছর',
+    },
+    intro: {
+      en: 'For mothers and fathers: raising children who love goodness and learning, from before birth.',
+      ar: 'للأمهات والآباء: تربية أطفال يحبّون الخير والعلم، من قبل الولادة.',
+      ur: 'ماؤں اور باپوں کے لیے: ایسے بچوں کی پرورش جو نیکی اور علم سے محبت کریں، پیدائش سے پہلے ہی سے۔',
+      'ur-latn': 'Maaon aur baapon ke liye: aise bachchon ki parwarish jo neki aur ilm se mohabbat karein, paidaish se pehle hi se.',
+      hi: 'माँओं और बापों के लिए: ऐसे बच्चों की परवरिश जो नेकी और इल्म से मोहब्बत करें, पैदाइश से पहले ही से।', bn: 'মা-বাবার জন্য: এমন সন্তান গড়ে তোলা যারা ভালো কাজ ও জ্ঞানকে ভালোবাসে, জন্মের আগে থেকেই।',
+    },
+  },
   {
     slug: 'foundation',
     icon: '🌱',
@@ -218,4 +260,11 @@ export const pathStages = stages.filter((s) => s.path);
 
 export const getTrack = (slug: string) => tracks.find((t) => t.slug === slug);
 export const getStage = (slug: string) => stages.find((s) => s.slug === slug);
-export const getSubject = (track: string, slug: string) => subjects[track as Track['slug']]?.find((s) => s.slug === slug);
+/** Subjects shown in a stage: its own list if it has one, otherwise the track's. */
+export const stageSubjects = (track: Track['slug'], stage: Stage): Subject[] => stage.subjects?.[track] ?? subjects[track];
+/** A subject of a track; with `stage`, a subject of that stage. */
+export const getSubject = (track: string, slug: string, stage?: string) => {
+  const st = stage ? getStage(stage) : undefined;
+  const list = st ? stageSubjects(track as Track['slug'], st) : subjects[track as Track['slug']];
+  return list?.find((s) => s.slug === slug);
+};

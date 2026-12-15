@@ -19,7 +19,7 @@ const { lesson } = Astro.props;
 const { lang, data } = lesson;
 const track = getTrack(lesson.track)!;
 const stage = getStage(lesson.stage)!;
-const subject = getSubject(lesson.track, lesson.subject)!;
+const subject = getSubject(lesson.track, lesson.subject, lesson.stage)!;
 const { Content } = await render(lesson);
 const translations = await getTranslations(lesson);
 
@@ -103,7 +103,7 @@ const crumb = [track.label[lang], stage.label[lang], subject.label[lang]].join('
   .head { max-width: calc(var(--prose) + 32px); padding-block: 28px 12px; }
   .meta { margin: 18px 0 8px; }
   .tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: color-mix(in srgb, var(--track) 14%, transparent); color: var(--track); }
-  h1 { font-family: var(--font-body); font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.45; margin: 0 0 12px; }
+  h1 { font-family: var(--font-heading); font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.45; margin: 0 0 12px; }
   .lede { font-family: var(--font-body); font-size: 1.15rem; color: var(--muted); margin: 0; line-height: var(--leading); }
   .cover { margin-block: 8px 24px; }
   .cover :global(img) { width: 100%; border-radius: var(--radius); }

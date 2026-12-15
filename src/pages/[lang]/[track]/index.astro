@@ -4,7 +4,7 @@ import Card from '../../../components/Card.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import { tracks, pathStages } from '../../../config/curriculum';
 import { t, lessonCount } from '../../../i18n/ui';
-import { countReady } from '../../../lib/content';
+import { countReady, getLessons, inTopics, isReady } from '../../../lib/content';
 import { locales } from '../../../i18n/locales';
 import { homeUrl, stageUrl, topicsUrl } from '../../../lib/urls';
 
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 }
 const { lang, track } = Astro.props;
 const counts = await Promise.all(pathStages.map((s) => countReady(lang, { track: track.slug, stage: s.slug })));
-const total = await countReady(lang, { track: track.slug });
+const total = (await getLessons(lang, { track: track.slug })).filter((l) => isReady(l) && inTopics(l)).length;
 const note = (n: number) => (n ? lessonCount(lang, n) : t(lang, 'comingSoon'));
 ---
 

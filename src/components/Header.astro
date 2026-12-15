@@ -2,7 +2,9 @@
 import type { Locale } from '../i18n/locales';
 import { t } from '../i18n/ui';
 import { homeUrl, searchUrl } from '../lib/urls';
+import { Image } from 'astro:assets';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import logo from '../assets/brand/logo-badge-light.png';
 
 interface Props {
   lang: Locale;
@@ -13,7 +15,10 @@ const { lang, alternates } = Astro.props;
 
 <header class="site-header">
   <div class="container bar">
-    <a class="brand" href={homeUrl(lang)}>{t(lang, 'siteName')}</a>
+    <a class="brand" href={homeUrl(lang)}>
+      <Image src={logo} alt="" width={43} height={43} densities={[1, 2]} loading="eager" />
+      <span>{t(lang, 'siteName')}</span>
+    </a>
     <nav class="actions" aria-label="Site">
       <a class="pill" href={homeUrl(lang)}>🏠 <span>{t(lang, 'home')}</span></a>
       <a class="pill" href={searchUrl(lang)}>🔍 <span>{t(lang, 'search')}</span></a>
@@ -23,12 +28,24 @@ const { lang, alternates } = Astro.props;
 </header>
 
 <style>
-  .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+  /* Green bar with a faint gold pattern and gold rule, as on sacredwits.com. */
+  .site-header { background-color: var(--header-bg); background-image: var(--pattern); background-size: 64px 64px; background-position: center; border-bottom: 3px solid #b08d3c; color: #fff; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
-  .brand { font-family: var(--font-latin); font-weight: 700; font-size: 1.25rem; color: var(--text); letter-spacing: 0.01em; }
-  .brand:hover { text-decoration: none; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; padding: 6px 12px; margin-inline: -12px; border-radius: 6px; font-family: var(--font-latin); font-weight: 400; font-size: 1.8rem; line-height: 1; color: #fff; }
+  .brand:hover { text-decoration: none; background: rgb(255 255 255 / 0.15); }
+  .brand :global(img) { width: 43px; height: 43px; }
   .actions { display: flex; align-items: center; gap: 8px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 0.95rem; white-space: nowrap; }
-  .pill:hover { text-decoration: none; border-color: var(--accent); }
-  @media (max-width: 560px) { .pill span { display: none; } .pill { padding: 8px 12px; } }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid rgb(255 255 255 / 0.5); border-radius: 999px; color: #fff; font-size: 1rem; white-space: nowrap; }
+  .pill:hover { text-decoration: none; background: rgb(255 255 255 / 0.15); }
+  @media (max-width: 560px) {
+    .pill span { display: none; }
+    .pill { padding: 7px 11px; }
+    .actions { gap: 6px; }
+    .brand { font-size: 1.35rem; gap: 8px; }
+    .brand :global(img) { width: 36px; height: 36px; }
+  }
+  /* Very narrow phones: the logo alone (the name stays for screen readers). */
+  @media (max-width: 400px) {
+    .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
 </style>

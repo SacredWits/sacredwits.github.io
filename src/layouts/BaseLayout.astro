@@ -1,4 +1,5 @@
 ---
+import { Font, type CssVariable } from 'astro:assets';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -22,15 +23,14 @@ const siteName = t(lang, 'siteName');
 const fullTitle = title ? `${title} · ${siteName}` : siteName;
 const desc = description ?? t(lang, 'tagline');
 
-const fonts: Record<Locale, string> = {
-  en: 'family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400',
-  'ur-latn': 'family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400',
-  ar: 'family=Amiri:ital,wght@0,400;0,700;1,400',
-  ur: 'family=Noto+Nastaliq+Urdu:wght@400;600',
-  hi: 'family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600',
-  bn: 'family=Noto+Serif+Bengali:wght@400;600&family=Noto+Sans+Bengali:wght@400;600',
+/** Font for each language's script, on top of the Latin fonts every page uses. */
+const scriptFont: Partial<Record<Locale, CssVariable>> = {
+  ar: '--font-amiri',
+  ur: '--font-nastaliq',
+  hi: '--font-devanagari',
+  bn: '--font-bengali',
 };
-const fontHref = `https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&${fonts[lang]}&display=swap`;
+const base = import.meta.env.BASE_URL;
 ---
 
 <!doctype html>
@@ -40,10 +40,14 @@ const fontHref = `https://fonts.googleapis.com/css2?family=Inter:wght@400;600;70
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
-    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fontHref} />
+    <meta name="theme-color" content="#1f4d3a" />
+    <link rel="icon" href={`${base}favicon.ico`} sizes="48x48" />
+    <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="icon" href={`${base}icon-256.png`} type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <Font cssVariable="--font-crimson" preload={[{ subset: 'latin', style: 'normal' }]} />
+    <Font cssVariable="--font-cormorant" />
+    {scriptFont[lang] && <Font cssVariable={scriptFont[lang]} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:site_name" content={siteName} />

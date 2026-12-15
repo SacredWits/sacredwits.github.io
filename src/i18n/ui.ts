@@ -1,7 +1,7 @@
 import type { Locale } from './locales';
 
 const strings = {
-  siteName: { en: 'Sacred Wits', ar: 'Sacred Wits', ur: 'Sacred Wits', 'ur-latn': 'Sacred Wits', hi: 'Sacred Wits', bn: 'Sacred Wits' },
+  siteName: { en: 'SacredWits', ar: 'SacredWits', ur: 'SacredWits', 'ur-latn': 'SacredWits', hi: 'SacredWits', bn: 'SacredWits' },
   tagline: {
     en: 'A step-by-step Islamic and school education for the whole family',
     ar: 'تعليم إسلامي ودراسي متدرّج للأسرة كلها',
