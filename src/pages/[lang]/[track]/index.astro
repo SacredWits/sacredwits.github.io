@@ -32,10 +32,10 @@ const note = (n: number) => (n ? lessonCount(lang, n) : t(lang, 'comingSoon'));
     <div class="choices">
       {
         pathStages.map((s, i) => (
-          <Card track={track.slug} href={stageUrl(lang, track.slug, s.slug)} icon={s.icon} title={s.label[lang]} sub={`${s.ages[lang]} · ${s.intro[lang]}`} note={note(counts[i])} />
+          <Card num={i + 1} track={track.slug} href={stageUrl(lang, track.slug, s.slug)} icon={s.icon} title={s.label[lang]} sub={`${s.ages[lang]} · ${s.intro[lang]}`} note={note(counts[i])} />
         ))
       }
-      <Card track={track.slug} href={topicsUrl(lang, track.slug)} icon="🔎" title={t(lang, 'exploreTopics')} sub={t(lang, 'exploreBlurb')} note={note(total)} />
+      <Card num={pathStages.length + 1} track={track.slug} href={topicsUrl(lang, track.slug)} icon="🔎" title={t(lang, 'exploreTopics')} sub={t(lang, 'exploreBlurb')} note={note(total)} />
     </div>
   </div>
 </BaseLayout>

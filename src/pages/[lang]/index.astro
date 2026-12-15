@@ -31,6 +31,7 @@ const counts = await Promise.all(tracks.map((tr) => countReady(lang, { track: tr
       {
         tracks.map((tr, i) => (
           <Card
+            num={i + 1}
             size="big"
             track={tr.slug}
             href={trackUrl(lang, tr.slug)}

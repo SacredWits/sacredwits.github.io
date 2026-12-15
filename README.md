@@ -1,6 +1,6 @@
 # Sacred Wits
 
-A fixed, stage-by-stage learning library for homeschooling families, in five languages: English (`en`), Arabic (`ar`), Urdu (`ur`), Roman Urdu (`ur-latn`) and Hindi (`hi`).
+A fixed, stage-by-stage learning library for homeschooling families, in six languages: English (`en`), Arabic (`ar`), Urdu (`ur`), Roman Urdu (`ur-latn`), Hindi (`hi`) and Bengali (`bn`).
 
 ## How visitors move through the site
 
@@ -16,7 +16,7 @@ Every screen offers at most six choices, shows "You are here" at the top, and ev
 
 ## The map of the site: `src/config/curriculum.ts`
 
-Tracks, stages and subjects (with names in all five languages) are defined in this one file. Add or rename a subject there and every menu and page follows.
+Tracks, stages and subjects (with names in all six languages) are defined in this one file. Add or rename a subject there and every menu and page follows.
 
 ## Adding a lesson
 
@@ -32,7 +32,7 @@ Example: `src/content/lessons/islamic/primary/beliefs/01-who-is-allah/en.md`
 - `<stage>`: `foundation`, `primary`, `middle` or `open` (teens & adults; shown under "Explore by topic")
 - `<subject>`: a subject slug from `curriculum.ts`
 - `<NN-lesson-name>`: the number sets the order; the name becomes the web address
-- `<lang>`: `en`, `ar`, `ur`, `ur-latn` or `hi`
+- `<lang>`: `en`, `ar`, `ur`, `ur-latn`, `hi` or `bn`
 
 ```yaml
 ---

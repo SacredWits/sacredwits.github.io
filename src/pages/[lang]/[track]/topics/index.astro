@@ -37,7 +37,7 @@ const counts = await Promise.all(list.map((s) => countReady(lang, { track: track
     <div class="choices">
       {
         list.map((s, i) => (
-          <Card track={track.slug} href={topicUrl(lang, track.slug, s.slug)} icon={s.icon} title={s.label[lang]} note={counts[i] ? lessonCount(lang, counts[i]) : t(lang, 'comingSoon')} />
+          <Card num={i + 1} track={track.slug} href={topicUrl(lang, track.slug, s.slug)} icon={s.icon} title={s.label[lang]} note={counts[i] ? lessonCount(lang, counts[i]) : t(lang, 'comingSoon')} />
         ))
       }
     </div>

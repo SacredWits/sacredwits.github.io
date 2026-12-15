@@ -9,11 +9,14 @@ interface Props {
   size?: 'big' | 'normal';
   track?: string;
   muted?: boolean;
+  /** Step number shown before the card, so the order is clear in a grid. */
+  num?: number;
 }
-const { href, icon, title, sub, note, size = 'normal', track, muted = false } = Astro.props;
+const { href, icon, title, sub, note, size = 'normal', track, muted = false, num } = Astro.props;
 ---
 
 <a class:list={['card', size, { muted }]} href={href} data-track={track}>
+  {num !== undefined && <span class="num" aria-label={String(num)}>{num}</span>}
   <span class="icon" aria-hidden="true">{icon}</span>
   <span class="text">
     <strong class="title">{title}</strong>
@@ -25,6 +28,7 @@ const { href, icon, title, sub, note, size = 'normal', track, muted = false } = 
 <style>
   .card { display: flex; align-items: center; gap: 16px; padding: 20px; min-height: 88px; background: var(--surface); border: 1px solid var(--border); border-inline-start: 6px solid var(--track, var(--accent)); border-radius: var(--radius); color: var(--text); box-shadow: var(--shadow); transition: transform 0.12s, border-color 0.12s; }
   .card:hover, .card:focus-visible { text-decoration: none; transform: translateY(-2px); border-color: var(--track, var(--accent)); }
+  .num { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--track, var(--accent)); color: #fff; font-family: var(--font-latin); font-weight: 700; font-size: 1.15rem; }
   .icon { font-size: 2.2rem; line-height: 1; flex: none; width: 3rem; text-align: center; }
   .text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .title { font-size: 1.2rem; line-height: 1.35; }
