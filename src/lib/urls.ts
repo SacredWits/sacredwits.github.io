@@ -9,11 +9,15 @@ export function url(path: string): string {
 }
 
 export const homeUrl = (lang: Locale) => url(`/${lang}/`);
-export const topicUrl = (lang: Locale, topic: string) => url(`/${lang}/${topic}/`);
-export const categoryUrl = (lang: Locale, topic: string, category: string) => url(`/${lang}/${topic}/${category}/`);
-export const booksUrl = (lang: Locale) => url(`/${lang}/books/`);
-export const bookUrl = (lang: Locale, book: string) => url(`/${lang}/books/${book}/`);
-export const chapterUrl = (lang: Locale, book: string, chapterSlug: string) => url(`/${lang}/books/${book}/${chapterSlug}/`);
+export const searchUrl = (lang: Locale) => url(`/${lang}/search/`);
+export const trackUrl = (lang: Locale, track: string) => url(`/${lang}/${track}/`);
+export const topicsUrl = (lang: Locale, track: string) => url(`/${lang}/${track}/topics/`);
+export const topicUrl = (lang: Locale, track: string, subject: string) => url(`/${lang}/${track}/topics/${subject}/`);
+export const stageUrl = (lang: Locale, track: string, stage: string) => url(`/${lang}/${track}/${stage}/`);
+export const courseUrl = (lang: Locale, track: string, stage: string, subject: string) =>
+  url(`/${lang}/${track}/${stage}/${subject}/`);
+export const lessonUrl = (lang: Locale, track: string, stage: string, subject: string, lesson: string) =>
+  url(`/${lang}/${track}/${stage}/${subject}/${lesson}/`);
 
 /** Same page in another language: swap the first path segment. */
 export function switchLangPath(pathname: string, to: Locale): string {

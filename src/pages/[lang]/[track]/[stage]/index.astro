@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Card from '../../../../components/Card.astro';
+import Breadcrumb from '../../../../components/Breadcrumb.astro';
+import { tracks, pathStages, subjects } from '../../../../config/curriculum';
+import { t, lessonCount } from '../../../../i18n/ui';
+import { countReady } from '../../../../lib/content';
+import { locales } from '../../../../i18n/locales';
+import { homeUrl, trackUrl, courseUrl } from '../../../../lib/urls';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    tracks.flatMap((track) => pathStages.map((stage) => ({ params: { lang, track: track.slug, stage: stage.slug }, props: { lang, track, stage } }))),
+  );
+}
+const { lang, track, stage } = Astro.props;
+const list = subjects[track.slug];
+const counts = await Promise.all(list.map((s) => countReady(lang, { track: track.slug, stage: stage.slug, subject: s.slug })));
+---
+
+<BaseLayout lang={lang} track={track.slug} title={`${stage.label[lang]} · ${track.label[lang]}`} description={stage.intro[lang]}>
+  <div class="container page-head">
+    <div class="crumbs-wrap">
+      <Breadcrumb
+        lang={lang}
+        items={[
+          { label: t(lang, 'home'), href: homeUrl(lang) },
+          { label: track.label[lang], href: trackUrl(lang, track.slug) },
+          { label: `${stage.label[lang]} (${stage.ages[lang]})` },
+        ]}
+      />
+    </div>
+    <span class="icon" aria-hidden="true">{stage.icon}</span>
+    <h1>{stage.label[lang]} <span class="muted">· {stage.ages[lang]}</span></h1>
+    <p>{stage.intro[lang]}</p>
+  </div>
+
+  <div class="container">
+    <h2 class="ask">{t(lang, 'chooseSubject')}</h2>
+    <div class="choices">
+      {
+        list.map((s, i) => (
+          <Card track={track.slug} href={courseUrl(lang, track.slug, stage.slug, s.slug)} icon={s.icon} title={s.label[lang]} note={counts[i] ? lessonCount(lang, counts[i]) : t(lang, 'comingSoon')} />
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -1,8 +1,6 @@
 ---
-import { topics, booksLabel } from '../config/taxonomy';
 import type { Locale } from '../i18n/locales';
 import { t } from '../i18n/ui';
-import { topicUrl, booksUrl } from '../lib/urls';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -12,17 +10,11 @@ const { lang } = Astro.props;
   <div class="container">
     <p class="name">{t(lang, 'siteName')}</p>
     <p class="muted">{t(lang, 'tagline')}</p>
-    <ul>
-      {topics.map((s) => <li><a href={topicUrl(lang, s.slug)}>{s.label[lang]}</a></li>)}
-      <li><a href={booksUrl(lang)}>{booksLabel[lang]}</a></li>
-    </ul>
-    <p class="muted small">© {new Date().getFullYear()} Sacred Wits</p>
   </div>
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--border); padding-block: 32px; margin-top: 48px; background: var(--surface); }
-  .name { font-weight: 700; margin: 0; }
-  ul { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 16px 0; }
-  .small { font-size: 0.85rem; }
+  .site-footer { border-top: 1px solid var(--border); padding-block: 28px; margin-top: 56px; background: var(--surface); text-align: center; }
+  .name { font-family: var(--font-latin); font-weight: 700; margin: 0 0 4px; }
+  .muted { margin: 0; }
 </style>

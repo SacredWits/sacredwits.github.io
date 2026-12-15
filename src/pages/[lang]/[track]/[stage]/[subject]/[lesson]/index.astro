@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../../../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../../../../components/Breadcrumb.astro';
+import { getTrack, getStage, getSubject } from '../../../../../../config/curriculum';
+import { getAllLessons, getTranslations, isReady } from '../../../../../../lib/content';
+import { localeMeta, locales } from '../../../../../../i18n/locales';
+import { t } from '../../../../../../i18n/ui';
+import { homeUrl, trackUrl, stageUrl, courseUrl, topicUrl } from '../../../../../../lib/urls';
+
+export async function getStaticPaths() {
+  return (await getAllLessons()).filter(isReady).map((lesson) => ({
+    params: { lang: lesson.lang, track: lesson.track, stage: lesson.stage, subject: lesson.subject, lesson: lesson.slug },
+    props: { lesson },
+  }));
+}
+const { lesson } = Astro.props;
+const { lang, data } = lesson;
+const track = getTrack(lesson.track)!;
+const stage = getStage(lesson.stage)!;
+const subject = getSubject(lesson.track, lesson.subject)!;
+const { Content } = await render(lesson);
+const translations = await getTranslations(lesson);
+
+// Previous / next lesson in the same subject and stage.
+const siblings = (await getAllLessons()).filter(
+  (l) => l.lang === lang && l.track === lesson.track && l.stage === lesson.stage && l.subject === lesson.subject && isReady(l),
+);
+const at = siblings.findIndex((l) => l.slug === lesson.slug);
+const prev = siblings[at - 1];
+const next = siblings[at + 1];
+
+// Age stages have their own subject page; teens & adults live on the topic page.
+const isPath = stage.path;
+const back = isPath ? courseUrl(lang, lesson.track, lesson.stage, lesson.subject) : topicUrl(lang, lesson.track, lesson.subject) + `#${lesson.stage}`;
+const crumbs = [
+  { label: t(lang, 'home'), href: homeUrl(lang) },
+  { label: track.label[lang], href: trackUrl(lang, lesson.track) },
+  ...(isPath ? [{ label: stage.label[lang], href: stageUrl(lang, lesson.track, lesson.stage) }] : []),
+  { label: subject.label[lang], href: back },
+  { label: t(lang, 'lessonN', { n: lesson.order }) },
+];
+const crumb = [track.label[lang], stage.label[lang], subject.label[lang]].join(' › ');
+---
+
+<BaseLayout lang={lang} track={lesson.track} title={data.title} description={data.summary} alternates={translations}>
+  <article class="lesson" data-pagefind-body>
+    <meta data-pagefind-filter="lang[content]" content={lang} />
+    <meta data-pagefind-meta="crumb[content]" content={crumb} />
+    <header class="container head">
+      <Breadcrumb lang={lang} items={crumbs} />
+      <p class="meta"><span class="tag">{t(lang, 'lessonN', { n: lesson.order })}</span></p>
+      <h1 data-pagefind-meta="title">{data.title}</h1>
+      <p class="lede">{data.summary}</p>
+    </header>
+
+    {
+      data.cover && (
+        <figure class="cover container">
+          <Image src={data.cover} alt={data.coverAlt ?? ''} width={1280} quality={80} loading="eager" />
+        </figure>
+      )
+    }
+
+    <div class="container">
+      {
+        data.source && (
+          <p class="source muted">
+            {t(lang, 'basedOn')}:{' '}
+            {data.source.url ? <a href={data.source.url} rel="noopener" target="_blank">{data.source.title}</a> : data.source.title} — {data.source.author}
+          </p>
+        )
+      }
+      <div class="prose"><Content /></div>
+
+      <nav class="lesson-nav" aria-label={t(lang, 'backToLessons')}>
+        {prev && (
+          <a class="prev" href={prev.url}><small>{t(lang, 'prev')}</small><strong>{prev.data.title}</strong></a>
+        )}
+        {next && (
+          <a class="next" href={next.url}><small>{t(lang, 'next')}</small><strong>{next.data.title}</strong></a>
+        )}
+        {!next && <p class="done muted">{t(lang, 'finished')}</p>}
+        <a class="only-back" href={back}>{t(lang, 'backToLessons')}</a>
+      </nav>
+
+      {
+        locales.filter((l) => l !== lang && translations[l]).length > 0 && (
+          <aside class="langs">
+            <span class="muted">{t(lang, 'readIn')}:</span>
+            {locales.filter((l) => l !== lang && translations[l]).map((l) => (
+              <a href={translations[l]} lang={localeMeta[l].htmlLang} hreflang={localeMeta[l].htmlLang}>{localeMeta[l].name}</a>
+            ))}
+          </aside>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .head { max-width: calc(var(--prose) + 32px); padding-block: 28px 12px; }
+  .meta { margin: 18px 0 8px; }
+  .tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: color-mix(in srgb, var(--track) 14%, transparent); color: var(--track); }
+  h1 { font-family: var(--font-body); font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.45; margin: 0 0 12px; }
+  .lede { font-family: var(--font-body); font-size: 1.15rem; color: var(--muted); margin: 0; line-height: var(--leading); }
+  .cover { margin-block: 8px 24px; }
+  .cover :global(img) { width: 100%; border-radius: var(--radius); }
+  .source { max-width: var(--prose); margin: 0 auto 28px; font-size: 0.95rem; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .container > :global(.lesson-nav), .langs { max-width: var(--prose); margin-inline: auto; }
+  .done { grid-column: 1 / -1; text-align: center; margin: 4px 0; }
+  .langs { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+</style>

@@ -10,11 +10,13 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Colours the page for a track (islamic | academic). */
+  track?: string;
   /** Per-language URLs of this page; missing languages are shown as unavailable. */
   alternates?: Partial<Record<Locale, string>>;
 }
 
-const { lang, title, description, image, alternates } = Astro.props;
+const { lang, title, description, image, track, alternates } = Astro.props;
 const meta = localeMeta[lang];
 const siteName = t(lang, 'siteName');
 const fullTitle = title ? `${title} · ${siteName}` : siteName;
@@ -27,7 +29,7 @@ const fonts: Record<Locale, string> = {
   ur: 'family=Noto+Nastaliq+Urdu:wght@400;600',
   hi: 'family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600',
 };
-const fontHref = `https://fonts.googleapis.com/css2?family=Inter:wght@400;600&${fonts[lang]}&display=swap`;
+const fontHref = `https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&${fonts[lang]}&display=swap`;
 ---
 
 <!doctype html>
@@ -50,7 +52,7 @@ const fontHref = `https://fonts.googleapis.com/css2?family=Inter:wght@400;600&${
         <link rel="alternate" hreflang={localeMeta[l as Locale].htmlLang} href={new URL(href!, Astro.site)} />
       ))}
   </head>
-  <body>
+  <body data-track={track}>
     <Header lang={lang} alternates={alternates} />
     <main id="main">
       <slot />

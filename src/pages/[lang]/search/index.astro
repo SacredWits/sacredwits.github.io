@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { t } from '../../../i18n/ui';
+import { langPaths } from '../../../lib/paths';
+import type { Locale } from '../../../i18n/locales';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Locale };
+const base = import.meta.env.BASE_URL;
+const text = { none: t(lang, 'noResults'), unavailable: t(lang, 'searchUnavailable') };
+---
+
+<BaseLayout lang={lang} title={t(lang, 'search')}>
+  <div class="container page-head">
+    <h1>{t(lang, 'search')}</h1>
+    <form class="searchbox" id="form" role="search" style="margin-inline:0">
+      <input type="search" id="q" name="q" placeholder={t(lang, 'searchPlaceholder')} aria-label={t(lang, 'search')} autocomplete="off" autofocus />
+      <button type="submit">{t(lang, 'search')}</button>
+    </form>
+  </div>
+  <div class="container">
+    <p id="status" class="muted" aria-live="polite"></p>
+    <ul id="results" class="results"></ul>
+  </div>
+
+  <script is:inline define:vars={{ lang, base, text }}>
+    const form = document.getElementById('form');
+    const input = document.getElementById('q');
+    const status = document.getElementById('status');
+    const list = document.getElementById('results');
+    let pagefind;
+
+    async function load() {
+      if (pagefind) return pagefind;
+      try {
+        pagefind = await import(`${base}pagefind/pagefind.js`);
+        await pagefind.options({ baseUrl: base });
+      } catch (e) {
+        pagefind = null;
+      }
+      return pagefind;
+    }
+
+    async function run(q) {
+      list.replaceChildren();
+      status.textContent = '';
+      if (!q.trim()) return;
+      const pf = await load();
+      if (!pf) { status.textContent = text.unavailable; return; }
+      const search = await pf.search(q, { filters: { lang } });
+      if (!search.results.length) { status.textContent = text.none; return; }
+      const items = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+      for (const d of items) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = d.url;
+        const title = document.createElement('strong');
+        title.textContent = d.meta.title || d.url;
+        const crumb = document.createElement('small');
+        crumb.textContent = d.meta.crumb || '';
+        const ex = document.createElement('span');
+        ex.innerHTML = d.excerpt; // Pagefind escapes the text and only adds <mark>.
+        a.append(title, crumb, ex);
+        li.append(a);
+        list.append(li);
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value;
+      history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+      run(q);
+    });
+    const start = new URLSearchParams(location.search).get('q');
+    if (start) { input.value = start; run(start); }
+  </script>
+</BaseLayout>

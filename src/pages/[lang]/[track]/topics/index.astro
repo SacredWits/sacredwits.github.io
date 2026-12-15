@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Card from '../../../../components/Card.astro';
+import Breadcrumb from '../../../../components/Breadcrumb.astro';
+import { tracks, subjects } from '../../../../config/curriculum';
+import { t, lessonCount } from '../../../../i18n/ui';
+import { countReady } from '../../../../lib/content';
+import { locales } from '../../../../i18n/locales';
+import { homeUrl, trackUrl, topicUrl } from '../../../../lib/urls';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) => tracks.map((track) => ({ params: { lang, track: track.slug }, props: { lang, track } })));
+}
+const { lang, track } = Astro.props;
+const list = subjects[track.slug];
+const counts = await Promise.all(list.map((s) => countReady(lang, { track: track.slug, subject: s.slug })));
+---
+
+<BaseLayout lang={lang} track={track.slug} title={`${t(lang, 'exploreTopics')} · ${track.label[lang]}`}>
+  <div class="container page-head">
+    <div class="crumbs-wrap">
+      <Breadcrumb
+        lang={lang}
+        items={[
+          { label: t(lang, 'home'), href: homeUrl(lang) },
+          { label: track.label[lang], href: trackUrl(lang, track.slug) },
+          { label: t(lang, 'exploreTopics') },
+        ]}
+      />
+    </div>
+    <h1>{t(lang, 'exploreTopics')}</h1>
+    <p>{t(lang, 'exploreBlurb')}</p>
+  </div>
+
+  <div class="container">
+    <h2 class="ask">{t(lang, 'chooseSubject')}</h2>
+    <div class="choices">
+      {
+        list.map((s, i) => (
+          <Card track={track.slug} href={topicUrl(lang, track.slug, s.slug)} icon={s.icon} title={s.label[lang]} note={counts[i] ? lessonCount(lang, counts[i]) : t(lang, 'comingSoon')} />
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

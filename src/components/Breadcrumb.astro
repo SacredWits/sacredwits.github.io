@@ -1,0 +1,33 @@
+---
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+  /** Links on the way down; the last item is the current page and has no href. */
+  items: { label: string; href?: string }[];
+}
+const { lang, items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label={t(lang, 'breadcrumb')}>
+  <ol>
+    {
+      items.map((item, i) => (
+        <li>
+          {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+          {i < items.length - 1 && <span class="sep" aria-hidden="true">‹</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; list-style: none; margin: 0; padding: 0; font-size: 0.95rem; }
+  .crumbs li { display: inline-flex; gap: 8px; align-items: center; }
+  .crumbs a { color: var(--muted); }
+  .crumbs [aria-current] { color: var(--text); font-weight: 600; }
+  .sep { color: var(--muted); }
+  :global([dir='ltr']) .sep { transform: scaleX(-1); }
+</style>

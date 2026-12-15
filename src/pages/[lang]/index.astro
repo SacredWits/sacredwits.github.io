@@ -1,18 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostGrid from '../../components/PostGrid.astro';
-import BookCard from '../../components/BookCard.astro';
-import { topics, booksLabel } from '../../config/taxonomy';
-import { t } from '../../i18n/ui';
-import { getArticles, getBooks } from '../../lib/content';
+import Card from '../../components/Card.astro';
+import { tracks } from '../../config/curriculum';
+import { t, lessonCount } from '../../i18n/ui';
+import { countReady } from '../../lib/content';
 import { langPaths } from '../../lib/paths';
-import { topicUrl, categoryUrl, booksUrl } from '../../lib/urls';
+import { trackUrl, searchUrl } from '../../lib/urls';
 import type { Locale } from '../../i18n/locales';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Locale };
-const latest = (await getArticles(lang)).slice(0, 6);
-const books = await getBooks();
+const counts = await Promise.all(tracks.map((tr) => countReady(lang, { track: tr.slug })));
 ---
 
 <BaseLayout lang={lang}>
@@ -20,41 +18,29 @@ const books = await getBooks();
     <div class="container">
       <h1>{t(lang, 'siteName')}</h1>
       <p>{t(lang, 'tagline')}</p>
+      <form class="searchbox" action={searchUrl(lang)} role="search">
+        <input type="search" name="q" placeholder={t(lang, 'searchPlaceholder')} aria-label={t(lang, 'search')} />
+        <button type="submit">{t(lang, 'search')}</button>
+      </form>
     </div>
   </section>
 
   <div class="container">
-    <h2 class="section-title">{t(lang, 'latest')}</h2>
-    <PostGrid posts={latest} lang={lang} />
-
-    <h2 class="section-title"><a href={booksUrl(lang)}>{booksLabel[lang]}</a></h2>
-    <div class="grid">{books.map((b) => <BookCard book={b} lang={lang} />)}</div>
-
-    <h2 class="section-title">{t(lang, 'browse')}</h2>
-    <div class="grid tiles">
+    <h2 class="ask">{t(lang, 'chooseSection')}</h2>
+    <div class="choices two">
       {
-        topics.map((s) => (
-          <div class="tile">
-            <h3><a href={topicUrl(lang, s.slug)}>{s.label[lang]}</a></h3>
-            <p class="muted">{s.description[lang]}</p>
-            {s.categories.length > 0 && (
-              <ul class="chips">
-                {s.categories.map((c) => <li><a href={categoryUrl(lang, s.slug, c.slug)}>{c.label[lang]}</a></li>)}
-              </ul>
-            )}
-          </div>
+        tracks.map((tr, i) => (
+          <Card
+            size="big"
+            track={tr.slug}
+            href={trackUrl(lang, tr.slug)}
+            icon={tr.icon}
+            title={tr.label[lang]}
+            sub={tr.blurb[lang]}
+            note={counts[i] ? lessonCount(lang, counts[i]) : t(lang, 'comingSoon')}
+          />
         ))
       }
     </div>
   </div>
 </BaseLayout>
-
-<style>
-  .hero { padding-block: 56px 40px; background: linear-gradient(180deg, var(--accent-soft), transparent); border-bottom: 1px solid var(--border); }
-  .hero h1 { margin: 0; font-family: var(--font-body); font-size: clamp(2rem, 5vw, 3rem); }
-  .hero p { margin: 8px 0 0; color: var(--muted); font-size: 1.15rem; }
-  .section-title a { color: var(--text); }
-  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-  .tile h3 { margin: 0 0 6px; font-family: var(--font-body); }
-  .tile p { margin: 0; }
-</style>

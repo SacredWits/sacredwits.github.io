@@ -1,0 +1,45 @@
+---
+import type { Lesson } from '../lib/content';
+import { isReady } from '../lib/content';
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props { lang: Locale; lessons: Lesson[] }
+const { lang, lessons } = Astro.props;
+---
+
+<ol class="lessons">
+  {
+    lessons.map((l) => (
+      <li class:list={{ planned: !isReady(l) }}>
+        {isReady(l) ? (
+          <a href={l.url}>
+            <span class="num">{l.order}</span>
+            <span class="text">
+              <strong>{l.data.title}</strong>
+              <span class="sub">{l.data.summary}</span>
+            </span>
+          </a>
+        ) : (
+          <div class="row">
+            <span class="num">{l.order}</span>
+            <span class="text">
+              <strong>{l.data.title}</strong>
+              <span class="sub">{t(lang, 'comingSoon')}</span>
+            </span>
+          </div>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  a, .row { display: flex; align-items: center; gap: 16px; padding: 16px 18px; min-height: 72px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); }
+  a:hover, a:focus-visible { text-decoration: none; border-color: var(--track, var(--accent)); }
+  .num { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: color-mix(in srgb, var(--track, var(--accent)) 14%, transparent); color: var(--track, var(--accent)); font-weight: 700; font-family: var(--font-latin); }
+  .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sub { color: var(--muted); font-size: 0.95rem; }
+  .planned .row { opacity: 0.65; border-style: dashed; }
+</style>

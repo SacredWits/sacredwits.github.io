@@ -1,0 +1,37 @@
+---
+interface Props {
+  href: string;
+  icon: string;
+  title: string;
+  sub?: string;
+  note?: string;
+  /** `big` is used for the two main doors. */
+  size?: 'big' | 'normal';
+  track?: string;
+  muted?: boolean;
+}
+const { href, icon, title, sub, note, size = 'normal', track, muted = false } = Astro.props;
+---
+
+<a class:list={['card', size, { muted }]} href={href} data-track={track}>
+  <span class="icon" aria-hidden="true">{icon}</span>
+  <span class="text">
+    <strong class="title">{title}</strong>
+    {sub && <span class="sub">{sub}</span>}
+    {note && <span class="note">{note}</span>}
+  </span>
+</a>
+
+<style>
+  .card { display: flex; align-items: center; gap: 16px; padding: 20px; min-height: 88px; background: var(--surface); border: 1px solid var(--border); border-inline-start: 6px solid var(--track, var(--accent)); border-radius: var(--radius); color: var(--text); box-shadow: var(--shadow); transition: transform 0.12s, border-color 0.12s; }
+  .card:hover, .card:focus-visible { text-decoration: none; transform: translateY(-2px); border-color: var(--track, var(--accent)); }
+  .icon { font-size: 2.2rem; line-height: 1; flex: none; width: 3rem; text-align: center; }
+  .text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .title { font-size: 1.2rem; line-height: 1.35; }
+  .sub { color: var(--muted); font-size: 0.98rem; }
+  .note { color: var(--track, var(--accent)); font-size: 0.9rem; font-weight: 600; }
+  .big { padding: 28px; min-height: 140px; }
+  .big .icon { font-size: 3.2rem; width: 4rem; }
+  .big .title { font-size: 1.6rem; }
+  .muted .note { color: var(--muted); font-weight: 400; }
+</style>

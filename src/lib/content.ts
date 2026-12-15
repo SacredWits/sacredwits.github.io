@@ -1,67 +1,85 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isLocale, locales, type Locale } from '../i18n/locales';
-import { getTopic } from '../config/taxonomy';
-import { url, chapterUrl } from './urls';
+import { getStage, getSubject, getTrack, stages, type Stage, type Track } from '../config/curriculum';
+import { lessonUrl } from './urls';
 
-export type Post = CollectionEntry<'posts'> & { slug: string; lang: Locale };
-export type Book = CollectionEntry<'books'>;
-export type Chapter = Book['data']['chapters'][number];
+export type Lesson = CollectionEntry<'lessons'> & {
+  lang: Locale;
+  track: Track['slug'];
+  stage: Stage['slug'];
+  subject: string;
+  /** Folder name without the number, used in the URL. */
+  slug: string;
+  /** Number from the folder name; decides the order. */
+  order: number;
+  url: string;
+};
 
-let postsCache: Promise<Post[]> | undefined;
-let booksCache: Promise<Book[]> | undefined;
+let cache: Promise<Lesson[]> | undefined;
 
-/** All published posts, newest first. Entry ids look like `<slug>/<lang>`. */
-export function getAllPosts(): Promise<Post[]> {
-  postsCache ??= getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft).then((entries) =>
-    entries
-      .map((e) => {
-        const [slug, lang] = e.id.split('/');
-        if (!slug || !lang || !isLocale(lang)) {
-          throw new Error(`Post "${e.id}" must live at posts/<slug>/<lang>.md with lang in: ${locales.join(', ')}`);
-        }
-        const topic = getTopic(e.data.topic);
-        if (!e.data.book && topic?.categories.length && !topic.categories.some((c) => c.slug === e.data.category)) {
-          throw new Error(`Post "${e.id}" needs a valid \`category\` for topic "${topic.slug}".`);
-        }
-        return Object.assign(e, { slug, lang });
-      })
-      .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+/**
+ * Every lesson file, checked against the map in config/curriculum.ts.
+ * Entry ids look like `<track>/<stage>/<subject>/<NN-name>/<lang>`.
+ */
+export function getAllLessons(): Promise<Lesson[]> {
+  cache ??= getCollection('lessons').then((entries) => {
+    const lessons = entries.map((e): Lesson => {
+      const where = `Lesson "${e.id}"`;
+      const parts = e.id.split('/');
+      if (parts.length !== 5) {
+        throw new Error(`${where} must live at lessons/<track>/<stage>/<subject>/<NN-name>/<lang>.md`);
+      }
+      const [track, stage, subject, folder, lang] = parts;
+      if (!getTrack(track)) throw new Error(`${where}: unknown track "${track}"`);
+      if (!getStage(stage)) throw new Error(`${where}: unknown stage "${stage}"`);
+      if (!getSubject(track, subject)) throw new Error(`${where}: unknown subject "${subject}" for track "${track}"`);
+      if (!isLocale(lang)) throw new Error(`${where}: file name must be one of ${locales.join(', ')}`);
+      const m = folder.match(/^(\d+)-(.+)$/);
+      if (!m) throw new Error(`${where}: folder "${folder}" must start with a number, like 01-${folder}`);
+      const slug = m[2];
+      return Object.assign(e, {
+        lang,
+        track: track as Track['slug'],
+        stage: stage as Stage['slug'],
+        subject,
+        slug,
+        order: Number(m[1]),
+        url: lessonUrl(lang, track, stage, subject, slug),
+      });
+    });
+    return lessons.sort((a, b) => a.order - b.order);
+  });
+  return cache;
+}
+
+/** Lessons in one language, optionally narrowed down. */
+export async function getLessons(
+  lang: Locale,
+  where: Partial<Pick<Lesson, 'track' | 'stage' | 'subject'>> = {},
+): Promise<Lesson[]> {
+  return (await getAllLessons()).filter(
+    (l) =>
+      l.lang === lang &&
+      (!where.track || l.track === where.track) &&
+      (!where.stage || l.stage === where.stage) &&
+      (!where.subject || l.subject === where.subject),
   );
-  return postsCache;
 }
 
-/** Articles (not book chapter notes) in one language. */
-export async function getArticles(lang: Locale, filter: (p: Post) => boolean = () => true) {
-  return (await getAllPosts()).filter((p) => p.lang === lang && !p.data.book && filter(p));
+export const isReady = (l: Lesson) => l.data.status === 'published';
+
+/** How many readable lessons exist, for the cards. */
+export async function countReady(lang: Locale, where: Parameters<typeof getLessons>[1] = {}) {
+  return (await getLessons(lang, where)).filter(isReady).length;
 }
 
-export function getBooks(): Promise<Book[]> {
-  booksCache ??= getCollection('books').then((b) => b.sort((a, b) => a.data.order - b.data.order));
-  return booksCache;
+/** Same lesson in every language it exists in -> URL. */
+export async function getTranslations(l: Lesson): Promise<Partial<Record<Locale, string>>> {
+  const same = (await getAllLessons()).filter(
+    (x) => x.track === l.track && x.stage === l.stage && x.subject === l.subject && x.slug === l.slug && isReady(x),
+  );
+  return Object.fromEntries(same.map((x) => [x.lang, x.url]));
 }
 
-/** Chapter notes for a book in one language, keyed by chapter number (0 = preface). */
-export async function getChapterNotes(lang: Locale, book: string): Promise<Map<number, Post>> {
-  const notes = (await getAllPosts()).filter((p) => p.lang === lang && p.data.book === book);
-  return new Map(notes.map((p) => [p.data.chapter!, p]));
-}
-
-export const prefaceSlug = 'preface';
-
-export function articleUrl(p: Post): string {
-  const { topic, category } = p.data;
-  return category ? url(`/${p.lang}/${topic}/${category}/${p.slug}/`) : url(`/${p.lang}/${topic}/${p.slug}/`);
-}
-
-export async function postUrl(p: Post): Promise<string> {
-  if (!p.data.book) return articleUrl(p);
-  const book = (await getBooks()).find((b) => b.id === p.data.book);
-  const ch = book?.data.chapters.find((c) => c.number === p.data.chapter);
-  return chapterUrl(p.lang, p.data.book, ch?.slug ?? prefaceSlug);
-}
-
-/** Map of language -> URL for every translation of the same post. */
-export async function getTranslations(slug: string): Promise<Partial<Record<Locale, string>>> {
-  const all = (await getAllPosts()).filter((p) => p.slug === slug);
-  return Object.fromEntries(await Promise.all(all.map(async (p) => [p.lang, await postUrl(p)])));
-}
+/** Order stages are listed in on topic pages: basics first. */
+export const stageOrder = stages.map((s) => s.slug);

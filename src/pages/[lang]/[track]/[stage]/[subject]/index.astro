@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../../../components/Breadcrumb.astro';
+import LessonList from '../../../../../components/LessonList.astro';
+import { tracks, pathStages, subjects } from '../../../../../config/curriculum';
+import { t } from '../../../../../i18n/ui';
+import { getLessons, isReady } from '../../../../../lib/content';
+import { locales } from '../../../../../i18n/locales';
+import { homeUrl, trackUrl, stageUrl } from '../../../../../lib/urls';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    tracks.flatMap((track) =>
+      pathStages.flatMap((stage) =>
+        subjects[track.slug].map((subject) => ({ params: { lang, track: track.slug, stage: stage.slug, subject: subject.slug }, props: { lang, track, stage, subject } })),
+      ),
+    ),
+  );
+}
+const { lang, track, stage, subject } = Astro.props;
+const lessons = await getLessons(lang, { track: track.slug, stage: stage.slug, subject: subject.slug });
+const first = lessons.find(isReady);
+---
+
+<BaseLayout lang={lang} track={track.slug} title={`${subject.label[lang]} · ${stage.label[lang]}`}>
+  <div class="container page-head">
+    <div class="crumbs-wrap">
+      <Breadcrumb
+        lang={lang}
+        items={[
+          { label: t(lang, 'home'), href: homeUrl(lang) },
+          { label: track.label[lang], href: trackUrl(lang, track.slug) },
+          { label: stage.label[lang], href: stageUrl(lang, track.slug, stage.slug) },
+          { label: subject.label[lang] },
+        ]}
+      />
+    </div>
+    <span class="icon" aria-hidden="true">{subject.icon}</span>
+    <h1>{subject.label[lang]} <span class="muted">· {stage.ages[lang]}</span></h1>
+    {first && <p>{t(lang, 'startOrder')}</p>}
+    {first && <a class="cta" href={first.url}>{t(lang, 'startHere')}</a>}
+  </div>
+
+  <div class="container">
+    {lessons.length === 0 ? <p class="empty">{t(lang, 'nothingYet')}</p> : <LessonList lang={lang} lessons={lessons} />}
+  </div>
+</BaseLayout>
